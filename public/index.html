@@ -24,9 +24,9 @@ h2{font:18px/1.1 'Bowlby One',sans-serif;margin:0 0 10px}
 #stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;cursor:none}
 #bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4cqw;padding:5cqh 5cqw}
-.photo{width:36cqh;max-width:34cqw;aspect-ratio:1;border:.6cqw solid #1A1A1A;border-radius:2cqw;box-shadow:1.2cqw 1.2cqw 0 #1A1A1A;background:#fff;overflow:hidden;flex:none}
+.photo{position:absolute;left:24%;top:50%;translate:-50% -50%;z-index:1;cursor:move;touch-action:none;width:calc(36cqh * var(--fs,1));max-width:calc(34cqw * var(--fs,1));aspect-ratio:1;border:.6cqw solid #1A1A1A;border-radius:2cqw;box-shadow:1.2cqw 1.2cqw 0 #1A1A1A;background:#fff;overflow:hidden;flex:none}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.photo.cut{width:80cqh;max-width:46cqw;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+.photo.cut{width:calc(80cqh * var(--fs,1));max-width:calc(46cqw * var(--fs,1));border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
 .photo.cut img{object-fit:contain;filter:drop-shadow(.8cqw .8cqw 0 #1A1A1A)}
 .photo[hidden]{display:none}
 .txt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2cqh;max-width:90cqw}
@@ -93,7 +93,7 @@ audio{width:100%;margin-top:10px}
 <div id="stage">
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="ov" id="ov">
-<div class="photo" id="pbox" hidden><img id="pimg" alt="Foto shoutout"></div>
+<div class="photo" id="pbox" hidden><img id="pimg" alt="Foto shoutout" draggable="false"></div>
 <div class="txt" id="tbox">
 <p id="msg">Surabaya mana suaranyaaa!</p>
 <span id="from" hidden></span>
@@ -116,6 +116,14 @@ audio{width:100%;margin-top:10px}
 <div class="chips"><label><input type="radio" name="posh" value="flex-start"><span>Kiri</span></label><label><input type="radio" name="posh" value="center" checked><span>Tengah</span></label><label><input type="radio" name="posh" value="flex-end"><span>Kanan</span></label></div>
 <label class="f" for="uk">Ukuran tulisan</label>
 <input type="range" id="uk" min="50" max="140" step="5" value="100" style="width:100%">
+<h2 style="margin-top:14px">Posisi foto</h2>
+<label class="f" for="fx">Kiri-kanan (X): <span id="fxv"></span></label>
+<input type="range" id="fx" min="0" max="100" value="24" style="width:100%">
+<label class="f" for="fy">Atas-bawah (Y): <span id="fyv"></span></label>
+<input type="range" id="fy" min="0" max="100" value="50" style="width:100%">
+<label class="f" for="fs">Ukuran foto</label>
+<input type="range" id="fs" min="30" max="180" step="5" value="100" style="width:100%">
+<p class="small">Foto juga bisa digeser langsung di layar.</p>
 <p class="small">Tekan Enter di kolom Pesan untuk menentukan sendiri baris atas dan bawah.</p>
 </section>
 </div>
@@ -384,9 +392,19 @@ if(rotS&&Q.length>1&&t-lastRot>rotS*1000)show(cur+1);
 requestAnimationFrame(frame);
 }
 /* ---------- susunan tulisan (diingat di browser ini) ---------- */
-function susun(){const v=document.querySelector('input[name=posv]:checked').value,h=document.querySelector('input[name=posh]:checked').value,u=$('#uk').value;
-$('#ov').style.alignItems=v;$('#ov').style.justifyContent=h;stage.style.setProperty('--uk',u/100);try{localStorage.setItem('shoutout-susunan',JSON.stringify({v,h,u}));}catch(e){}}
-try{const x=JSON.parse(localStorage.getItem('shoutout-susunan'));if(x){const set=(n,val)=>{const el=document.querySelector(`input[name=${n}][value="${val}"]`);if(el)el.checked=true;};set('posv',x.v);set('posh',x.h);$('#uk').value=x.u;}}catch(e){}
+function susun(){const v=document.querySelector('input[name=posv]:checked').value,h=document.querySelector('input[name=posh]:checked').value,u=$('#uk').value,fx=$('#fx').value,fy=$('#fy').value,fs=$('#fs').value,p=$('#pbox');
+$('#ov').style.alignItems=v;
+/* tulisan "Tengah" menyingkir ke sisi yang berlawanan kalau ada foto, supaya tidak tertimpa */
+$('#ov').style.justifyContent=h==='center'&&!p.hidden&&Math.abs(fx-50)>10?(+fx<50?'flex-end':'flex-start'):h;
+stage.style.setProperty('--uk',u/100);stage.style.setProperty('--fs',fs/100);p.style.left=fx+'%';p.style.top=fy+'%';$('#fxv').textContent=fx+'%';$('#fyv').textContent=fy+'%';
+try{localStorage.setItem('shoutout-susunan',JSON.stringify({v,h,u,fx,fy,fs}));}catch(e){}}
+try{const x=JSON.parse(localStorage.getItem('shoutout-susunan'));if(x){const set=(n,val)=>{const el=document.querySelector(`input[name=${n}][value="${val}"]`);if(el)el.checked=true;};set('posv',x.v);set('posh',x.h);for(const[k,val]of[['uk',x.u],['fx',x.fx],['fy',x.fy],['fs',x.fs]])if(val!==undefined)$('#'+k).value=val;}}catch(e){}
+/* geser foto langsung di layar */
+{const p=$('#pbox');let g=null;
+p.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,fx:+$('#fx').value,fy:+$('#fy').value};p.setPointerCapture(e.pointerId);e.preventDefault();});
+p.addEventListener('pointermove',e=>{if(!g)return;const r=stage.getBoundingClientRect();$('#fx').value=Math.round(g.fx+(e.clientX-g.x)/r.width*100);$('#fy').value=Math.round(g.fy+(e.clientY-g.y)/r.height*100);susun();});
+p.addEventListener('pointerup',()=>g=null);p.addEventListener('pointercancel',()=>g=null);}
+new MutationObserver(susun).observe($('#pbox'),{attributes:true,attributeFilter:['hidden']});
 $('#susun').addEventListener('input',susun);susun();
 drawQ();show(0);status();requestAnimationFrame(frame);
 muatDB();
