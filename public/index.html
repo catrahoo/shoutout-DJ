@@ -6,7 +6,7 @@
 <title>Shoutout DJ</title>
 <meta name="claude:search" content="Layar shoutout untuk LED panggung DJ: wallpaper motion yang berdenyut mengikuti irama musik, teks pesan besar dan foto penonton yang diberi gaya. Operator mengetik pesan, mengunggah foto, memilih gaya foto dan salah satu dari 11 wallpaper, lalu menayangkannya layar penuh. Mirip VJ software atau shoutout wall di club dan festival, bergaya poster retro dengan garis hitam tebal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Anton&family=Bangers&family=Luckiest+Guy&family=Pacifico&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#FFF3DC,#17130D);--card:light-dark(#fff,#241E15);--ink:light-dark(#1A1A1A,#FFF3DC);--line:light-dark(#1A1A1A,#FFF3DC);--muted:light-dark(#4A4033,#CFC3AC);--field:light-dark(#FFFBF2,#1C1710);--sh:light-dark(#1A1A1A,#000)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -30,8 +30,11 @@ h2{font:18px/1.1 'Bowlby One',sans-serif;margin:0 0 10px}
 .photo.cut img{object-fit:contain;filter:drop-shadow(.8cqw .8cqw 0 #1A1A1A)}
 .photo[hidden]{display:none}
 .txt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2cqh;max-width:90cqw}
+#tbox[data-alas]{padding:3cqh 3cqw;border-radius:2cqw}
+#tbox[data-alas=gelap]{background:rgba(20,20,20,.72)}
+#tbox[data-alas=terang]{background:rgba(255,248,230,.85)}
 .txt.side{align-items:flex-start;text-align:left;max-width:52cqw}
-#msg{font-family:'Bowlby One',sans-serif;color:#FFF3DC;-webkit-text-stroke:.22cqw #1A1A1A;paint-order:stroke fill;text-shadow:.6cqw .6cqw 0 #1A1A1A;line-height:1.04;margin:0;overflow-wrap:break-word;white-space:pre-line;text-wrap:balance;text-transform:uppercase;font-size:7cqw}
+#msg{font-family:var(--tf,'Bowlby One'),sans-serif;color:var(--tc,#FFF3DC);-webkit-text-stroke:.22cqw var(--tl,#1A1A1A);paint-order:stroke fill;text-shadow:.6cqw .6cqw 0 var(--tl,#1A1A1A);line-height:1.04;margin:0;overflow-wrap:break-word;white-space:pre-line;text-wrap:balance;text-transform:uppercase;font-size:7cqw}
 #from{font:800 2.4cqw Rubik,sans-serif;background:#7B4BC4;color:#fff;border:.35cqw solid #1A1A1A;border-radius:99px;padding:.5cqw 2cqw;box-shadow:.5cqw .5cqw 0 #1A1A1A}
 #from[hidden]{display:none}
 .enter{animation:enter .45s cubic-bezier(.2,1.6,.4,1)}
@@ -114,6 +117,12 @@ audio{width:100%;margin-top:10px}
 <div class="chips"><label><input type="radio" name="posv" value="flex-start"><span>Atas</span></label><label><input type="radio" name="posv" value="center" checked><span>Tengah</span></label><label><input type="radio" name="posv" value="flex-end"><span>Bawah</span></label></div>
 <label class="f">Posisi kiri-kanan</label>
 <div class="chips"><label><input type="radio" name="posh" value="flex-start"><span>Kiri</span></label><label><input type="radio" name="posh" value="center" checked><span>Tengah</span></label><label><input type="radio" name="posh" value="flex-end"><span>Kanan</span></label></div>
+<label class="f">Font</label>
+<div class="chips"><label><input type="radio" name="tf" value="Bowlby One" checked><span>Bowlby One</span></label><label><input type="radio" name="tf" value="Anton"><span>Anton</span></label><label><input type="radio" name="tf" value="Bangers"><span>Bangers</span></label><label><input type="radio" name="tf" value="Luckiest Guy"><span>Luckiest Guy</span></label><label><input type="radio" name="tf" value="Pacifico"><span>Pacifico</span></label></div>
+<label class="f">Warna tulisan</label>
+<div class="chips"><label><input type="radio" name="tc" value="#FFF3DC" checked><span>Krem</span></label><label><input type="radio" name="tc" value="#FFFFFF"><span>Putih</span></label><label><input type="radio" name="tc" value="#FFE600"><span>Kuning</span></label><label><input type="radio" name="tc" value="#1A1A1A"><span>Hitam</span></label><label><input type="radio" name="tc" value="#E0252B"><span>Merah</span></label><label><input type="radio" name="tc" value="#1B3FD1"><span>Biru</span></label><label><input type="radio" name="tc" value="#39FF14"><span>Hijau neon</span></label><label><input type="radio" name="tc" value="#FF4FD8"><span>Pink</span></label></div>
+<label class="f">Alas di belakang tulisan</label>
+<div class="chips"><label><input type="radio" name="alas" value="" checked><span>Tanpa</span></label><label><input type="radio" name="alas" value="gelap"><span>Gelap</span></label><label><input type="radio" name="alas" value="terang"><span>Terang</span></label></div>
 <label class="f" for="uk">Ukuran tulisan</label>
 <input type="range" id="uk" min="50" max="140" step="5" value="100" style="width:100%">
 <h2 style="margin-top:14px">Posisi foto</h2>
@@ -393,12 +402,17 @@ requestAnimationFrame(frame);
 }
 /* ---------- susunan tulisan (diingat di browser ini) ---------- */
 function susun(){const v=document.querySelector('input[name=posv]:checked').value,h=document.querySelector('input[name=posh]:checked').value,u=$('#uk').value,fx=$('#fx').value,fy=$('#fy').value,fs=$('#fs').value,p=$('#pbox');
+const pilih=n=>document.querySelector(`input[name=${n}]:checked`).value,tf=pilih('tf'),tc=pilih('tc'),alas=pilih('alas');
+stage.style.setProperty('--tf',`'${tf}'`);stage.style.setProperty('--tc',tc);
+/* garis tepi otomatis kontras: tulisan gelap diberi tepi terang */
+stage.style.setProperty('--tl',['#1A1A1A','#E0252B','#1B3FD1'].includes(tc)?'#FFF3DC':'#1A1A1A');
+if(alas)$('#tbox').dataset.alas=alas;else delete $('#tbox').dataset.alas;
 $('#ov').style.alignItems=v;
 /* tulisan "Tengah" menyingkir ke sisi yang berlawanan kalau ada foto, supaya tidak tertimpa */
 $('#ov').style.justifyContent=h==='center'&&!p.hidden&&Math.abs(fx-50)>10?(+fx<50?'flex-end':'flex-start'):h;
 stage.style.setProperty('--uk',u/100);stage.style.setProperty('--fs',fs/100);p.style.left=fx+'%';p.style.top=fy+'%';$('#fxv').textContent=fx+'%';$('#fyv').textContent=fy+'%';
-try{localStorage.setItem('shoutout-susunan',JSON.stringify({v,h,u,fx,fy,fs}));}catch(e){}}
-try{const x=JSON.parse(localStorage.getItem('shoutout-susunan'));if(x){const set=(n,val)=>{const el=document.querySelector(`input[name=${n}][value="${val}"]`);if(el)el.checked=true;};set('posv',x.v);set('posh',x.h);for(const[k,val]of[['uk',x.u],['fx',x.fx],['fy',x.fy],['fs',x.fs]])if(val!==undefined)$('#'+k).value=val;}}catch(e){}
+try{localStorage.setItem('shoutout-susunan',JSON.stringify({v,h,u,fx,fy,fs,tf,tc,alas}));}catch(e){}}
+try{const x=JSON.parse(localStorage.getItem('shoutout-susunan'));if(x){const set=(n,val)=>{const el=document.querySelector(`input[name=${n}][value="${val}"]`);if(el)el.checked=true;};set('posv',x.v);set('posh',x.h);set('tf',x.tf);set('tc',x.tc);set('alas',x.alas);for(const[k,val]of[['uk',x.u],['fx',x.fx],['fy',x.fy],['fs',x.fs]])if(val!==undefined)$('#'+k).value=val;}}catch(e){}
 /* geser foto langsung di layar */
 {const p=$('#pbox');let g=null;
 p.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,fx:+$('#fx').value,fy:+$('#fy').value};p.setPointerCapture(e.pointerId);e.preventDefault();});
