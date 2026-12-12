@@ -36,9 +36,6 @@ h2{font:18px/1.1 'Bowlby One',sans-serif;margin:0 0 10px}
 #from[hidden]{display:none}
 .enter{animation:enter .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes enter{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
-.ticker{position:absolute;left:0;right:0;bottom:0;height:9cqh;background:#F5C84B;border-top:.4cqw solid #1A1A1A;overflow:hidden;display:flex;align-items:center}
-.ticker span{display:inline-block;white-space:nowrap;font:4.4cqh 'Bowlby One',sans-serif;color:#1A1A1A;padding-left:100cqw;animation:tick 22s linear infinite}
-@keyframes tick{to{transform:translateX(-100%)}}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
 .status{font-weight:700;color:var(--muted);font-size:14px}
 button,.btn{font:800 15px Rubik,sans-serif;min-height:44px;padding:0 16px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -82,7 +79,7 @@ input[type=range]{width:100%;accent-color:#7B4BC4;height:32px}
 .note{background:light-dark(#FFF7E3,#2A2316);border-style:dashed}
 .note p{margin:6px 0 0;font-size:14px}
 audio{width:100%;margin-top:10px}
-@media(prefers-reduced-motion:reduce){.ticker span{animation-duration:60s}.enter{animation:none}}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}}
 </style>
 </head>
 <body>
@@ -102,7 +99,6 @@ audio{width:100%;margin-top:10px}
 <span id="from" hidden></span>
 </div>
 </div>
-<div class="ticker"><span id="tick">KIRIM SHOUTOUT &amp; FOTO KAMU DI BOOTH • KOPLO FEST SURABAYA • GOYANG TERUS SAMPAI PAGI •</span></div>
 </div>
 <div class="bar">
 <span class="status" id="status">Simulasi 140 BPM · Sunburst Koplo</span>
@@ -160,8 +156,6 @@ audio{width:100%;margin-top:10px}
 <select id="rot" style="width:auto"><option value="0">Mati</option><option value="8">Tiap 8 detik</option><option value="12" selected>Tiap 12 detik</option><option value="20">Tiap 20 detik</option></select>
 <button type="button" id="next">Berikutnya</button>
 </div>
-<label class="f" for="tk">Teks berjalan</label>
-<input type="text" id="tk" value="KIRIM SHOUTOUT & FOTO KAMU DI BOOTH • KOPLO FEST SURABAYA • GOYANG TERUS SAMPAI PAGI •">
 </section>
 
 <section class="card">
@@ -344,7 +338,6 @@ $('#now').onclick=()=>{const m=grab();if(!m)return;Q.splice(cur+1,0,m);show(cur+
 $('#add').onclick=()=>{const m=grab();if(!m)return;Q.push(m);drawQ();clearForm();note('Masuk antrian.');};
 $('#next').onclick=()=>show(cur+1);
 let rotS=12,lastRot=performance.now();$('#rot').onchange=e=>{rotS=+e.target.value;lastRot=performance.now();};
-$('#tk').oninput=e=>{$('#tick').textContent=e.target.value||' ';};
 
 /* ---------- source ---------- */
 function status(){$('#status').textContent=(mode==='sim'?'Simulasi '+bpm+' BPM':mode==='file'?'Lagu dari file':'Mic / line-in')+' · '+WALLS[wi].n;}
