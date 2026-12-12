@@ -171,7 +171,7 @@ audio{width:100%;margin-top:10px}
 <p class="small">Tiga pesan pertama hanya contoh, hapus kalau tidak dipakai.</p>
 <div class="row" style="margin-top:10px;align-items:center">
 <label class="f" for="rot" style="margin:0">Putar otomatis</label>
-<select id="rot" style="width:auto"><option value="0">Mati</option><option value="8">Tiap 8 detik</option><option value="12" selected>Tiap 12 detik</option><option value="20">Tiap 20 detik</option></select>
+<select id="rot" style="width:auto"><option value="0" selected>Mati</option><option value="8">Tiap 8 detik</option><option value="12">Tiap 12 detik</option><option value="20">Tiap 20 detik</option></select>
 <button type="button" id="next">Berikutnya</button>
 </div>
 </section>
@@ -358,7 +358,7 @@ function clearForm(){renderId++;cutCache=null;$('#txt').value='';$('#who').value
 $('#now').onclick=()=>{const m=grab();if(!m)return;Q.splice(cur+1,0,m);show(cur+1);clearForm();simpanDB(m);};
 $('#add').onclick=()=>{const m=grab();if(!m)return;Q.push(m);drawQ();clearForm();note('Masuk antrian.');simpanDB(m);};
 $('#next').onclick=()=>show(cur+1);
-let rotS=12,lastRot=performance.now();$('#rot').onchange=e=>{rotS=+e.target.value;lastRot=performance.now();};
+let rotS=0,lastRot=performance.now();$('#rot').onchange=e=>{rotS=+e.target.value;lastRot=performance.now();};
 
 /* ---------- source ---------- */
 function status(){$('#status').textContent=(mode==='sim'?'Simulasi '+bpm+' BPM':mode==='file'?'Lagu dari file':'Mic / line-in')+' · '+WALLS[wi].n;}
