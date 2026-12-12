@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Layar Shoutout Koplo</title>
+<title>Shoutout DJ</title>
 <meta name="claude:search" content="Layar shoutout untuk LED panggung DJ: wallpaper motion yang berdenyut mengikuti irama musik, teks pesan besar dan foto penonton yang diberi gaya. Operator mengetik pesan, mengunggah foto, memilih gaya foto dan salah satu dari 11 wallpaper, lalu menayangkannya layar penuh. Mirip VJ software atau shoutout wall di club dan festival, bergaya poster retro dengan garis hitam tebal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -26,6 +26,8 @@ h2{font:18px/1.1 'Bowlby One',sans-serif;margin:0 0 10px}
 .ov{position:absolute;inset:0 0 9cqh;display:flex;align-items:center;justify-content:center;gap:4cqw;padding:5cqh 5cqw}
 .photo{width:36cqh;max-width:34cqw;aspect-ratio:1;border:.6cqw solid #1A1A1A;border-radius:2cqw;box-shadow:1.2cqw 1.2cqw 0 #1A1A1A;background:#fff;overflow:hidden;flex:none}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.cut{width:46cqh;max-width:40cqw;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+.photo.cut img{object-fit:contain;filter:drop-shadow(.8cqw .8cqw 0 #1A1A1A)}
 .photo[hidden]{display:none}
 .txt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2cqh;max-width:90cqw}
 .txt.side{align-items:flex-start;text-align:left;max-width:52cqw}
@@ -57,6 +59,7 @@ textarea{resize:vertical;min-height:72px}
 .prev{display:flex;gap:12px;align-items:center;margin-top:10px}
 .prev img{width:84px;height:84px;object-fit:cover;border:3px solid var(--line);border-radius:10px;background:var(--field)}
 .prev img[hidden]{display:none}
+.prev img[src^="data:image/png"],.q img[src^="data:image/png"]{object-fit:contain;border:0;background:none}
 .small{font-size:13px;color:var(--muted);margin:8px 0 0}
 .walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .walls button{flex-direction:column;align-items:stretch;padding:8px;min-height:72px;gap:6px;font-size:14px}
@@ -84,8 +87,7 @@ audio{width:100%;margin-top:10px}
 </head>
 <body>
 <header>
-<h1>Layar Shoutout Koplo</h1>
-<p>Demo untuk layar LED di belakang DJ</p>
+<h1>Shoutout DJ</h1>
 </header>
 
 <div class="wrap">
@@ -282,7 +284,7 @@ function lum(d){const n=d.length/4,l=new Float32Array(n);let mn=1,mx=0;for(let i
 function sobel(l,S){const e=new Float32Array(l.length);for(let y=1;y<S-1;y++)for(let q=1;q<S-1;q++){const i=y*S+q;const gx=-l[i-S-1]-2*l[i-1]-l[i+S-1]+l[i-S+1]+2*l[i+1]+l[i+S+1];const gy=-l[i-S-1]-2*l[i-S]-l[i-S+1]+l[i+S-1]+2*l[i+S]+l[i+S+1];e[i]=Math.hypot(gx,gy);}return e;}
 function palMap(c,pal,edge){const S=c.width,g=c.getContext('2d'),id=g.getImageData(0,0,S,S),d=id.data,l=lum(d),e=edge?sobel(l,S):null,P=pal.map(hex);for(let i=0;i<l.length;i++){let p=P[Math.min(P.length-1,Math.floor(l[i]*P.length))];if(e&&e[i]>edge)p=P[0];d[i*4]=p[0];d[i*4+1]=p[1];d[i*4+2]=p[2];}g.putImageData(id,0,0);return c;}
 const STYLES={
-pop:{n:'Pop art',prompt:'pop art portrait, 4 panel grid, bold flat colors, halftone, thick black outlines, retro festival poster',fn(img){const o=document.createElement('canvas');o.width=o.height=512;const g=o.getContext('2d');const sets=[[C.ink,C.pur,C.pink,C.yel],[C.ink,C.grn,C.or,C.cream],[C.ink,C.red,C.yel,C.cream],[C.ink,C.blu,C.tea,C.pink]];sets.forEach((p,i)=>g.drawImage(palMap(sq(img,256),p,.9),(i%2)*256,(i>>1)*256));g.lineWidth=8;g.strokeStyle=C.ink;g.strokeRect(256,0,0,512);g.beginPath();g.moveTo(256,0);g.lineTo(256,512);g.moveTo(0,256);g.lineTo(512,256);g.stroke();return o;}},
+pop:{n:'Pop art',prompt:'pop art portrait, bold flat colors, halftone, thick black outlines, retro festival poster',fn(img){const o=document.createElement('canvas');o.width=o.height=512;const g=o.getContext('2d');const sets=[[C.ink,C.pur,C.pink,C.yel],[C.ink,C.grn,C.or,C.cream],[C.ink,C.red,C.yel,C.cream],[C.ink,C.blu,C.tea,C.pink]];sets.forEach((p,i)=>g.drawImage(palMap(sq(img,256),p,.9),(i%2)*256,(i>>1)*256));g.lineWidth=8;g.strokeStyle=C.ink;g.strokeRect(256,0,0,512);g.beginPath();g.moveTo(256,0);g.lineTo(256,512);g.moveTo(0,256);g.lineTo(512,256);g.stroke();return o;}},
 komik:{n:'Komik',prompt:'comic book illustration of the person, ink outlines, halftone dots, vibrant colors, dynamic',fn(img){const S=512,c=sq(img,S),g=c.getContext('2d'),id=g.getImageData(0,0,S,S),d=id.data,l=lum(d),e=sobel(l,S);for(let i=0;i<l.length;i++){for(let k=0;k<3;k++)d[i*4+k]=Math.round(d[i*4+k]/255*2)/2*255;if(e[i]>.8){d[i*4]=d[i*4+1]=d[i*4+2]=26;}}g.putImageData(id,0,0);g.fillStyle=C.ink;const st=8;for(let y=0;y<S;y+=st)for(let q=(y/st%2)*st/2;q<S;q+=st){const v=l[y*S+(q|0)];if(v<.5){g.beginPath();g.arc(q,y,(.5-v)*st*.9,0,Math.PI*2);g.fill();}}return c;}},
 poster:{n:'Poster koplo',prompt:'retro 70s festival poster illustration of the person, flat orange pink purple yellow palette, thick black outline',fn(img){return palMap(sq(img,512),[C.ink,C.pur,C.or,C.pink,C.yel],.75);}},
 neon:{n:'Neon',prompt:'neon line art portrait glowing pink and cyan on dark background, synthwave club lights',fn(img){const S=512,c=sq(img,S),g=c.getContext('2d'),id=g.getImageData(0,0,S,S),d=id.data,l=lum(d),e=sobel(l,S),A=hex(C.pink),B=hex(C.tea);for(let i=0;i<l.length;i++){const y=Math.floor(i/S)/S,v=Math.min(1,e[i]*1.6);const p=[A[0]*(1-y)+B[0]*y,A[1]*(1-y)+B[1]*y,A[2]*(1-y)+B[2]*y];d[i*4]=14+p[0]*v;d[i*4+1]=10+p[1]*v;d[i*4+2]=31+p[2]*v;}g.putImageData(id,0,0);const o=document.createElement('canvas');o.width=o.height=S;const h=o.getContext('2d');h.fillStyle='#0E0A1F';h.fillRect(0,0,S,S);h.globalCompositeOperation='lighter';h.filter='blur(6px)';h.drawImage(c,0,0);h.filter='none';h.drawImage(c,0,0);return o;}},
@@ -300,7 +302,32 @@ async function styleFoto(img,style){usedAI=false;if(aiOn.checked){try{const r=aw
 
 $('#styles').innerHTML=Object.entries(STYLES).map(([k,s],i)=>`<label><input type="radio" name="sty" value="${k}"${i?'':' checked'}><span>${esc(s.n)}</span></label>`).join('');
 let srcImg=null,styled=null;
-async function render(){if(!srcImg)return;const k=document.querySelector('input[name=sty]:checked').value;$('#pvt').textContent=aiOn.checked?'Generate AI… 5–20 detik':'Memproses…';await new Promise(r=>setTimeout(r,20));try{const out=await styleFoto(srcImg,k);styled=out.toDataURL?out.toDataURL('image/jpeg',.9):out;$('#pv').src=styled;$('#pv').hidden=false;$('#pvt').textContent='Gaya: '+STYLES[k].n+(usedAI?' (AI)':' (efek lokal)');}catch(err){$('#pvt').textContent='Foto gagal diproses, coba foto lain.';}}
+/* === AUTO CUT WAJAH ===
+   MediaPipe (jalan di browser) memisahkan orang dari latar, lalu dipotong di sekitar kepala + bahu. */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+let segP=null,cutCache=null,renderId=0;
+function segmenter(){if(!segP)segP=(async()=>{const v=await import(MP+'/vision_bundle.mjs');const files=await v.FilesetResolver.forVisionTasks(MP+'/wasm');return v.ImageSegmenter.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});})().catch(e=>{segP=null;throw e;});return segP;}
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+/* kategori: 0 latar, 1 rambut, 2 kulit badan, 3 kulit wajah, 4 baju, 5 aksesori */
+async function classes(c){const r=(await segmenter()).segment(c);const m=r.categoryMask,out={d:m.getAsUint8Array().slice(),w:m.width,h:m.height};r.close();return out;}
+async function cutFace(img){const k=Math.min(1,1024/Math.max(img.width,img.height)),full=canvas(Math.round(img.width*k),Math.round(img.height*k));full.getContext('2d').drawImage(img,0,0,full.width,full.height);
+const a=await classes(full);let x0=a.w,y0=a.h,x1=0,y1=0,n=0;for(let i=0;i<a.d.length;i++)if(a.d[i]===3){const x=i%a.w,y=(i/a.w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;n++;}
+if(n<a.d.length*.002)return null;
+const sx=full.width/a.w,sy=full.height/a.h,fw=(x1-x0+1)*sx,fh=(y1-y0+1)*sy,side=Math.max(fw*1.9,fh*2.2),left=(x0*sx+fw/2)-side/2,top=y0*sy-fh*.65;
+const crop=canvas(512,512),g=crop.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,512,512);g.drawImage(full,-left*512/side,-top*512/side,full.width*512/side,full.height*512/side);
+const b=await classes(crop),small=canvas(b.w,b.h),sg=small.getContext('2d'),id=sg.createImageData(b.w,b.h);for(let i=0;i<b.d.length;i++)id.data[i*4+3]=b.d[i]?255:0;sg.putImageData(id,0,0);
+const mask=canvas(512,512),mg=mask.getContext('2d');mg.filter='blur(1.5px)';mg.drawImage(small,0,0,512,512);return{crop,mask};}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
+/* tempel mask ke hasil gaya + garis tepi putih ala stiker; grid=true untuk pop art lokal (4 panel) */
+function sticker(art,mask,grid){const cut=canvas(512,512),g=cut.getContext('2d');g.drawImage(art,0,0,512,512);g.globalCompositeOperation='destination-in';let m=mask;if(grid){m=canvas(512,512);const q=m.getContext('2d');for(let i=0;i<4;i++)q.drawImage(mask,(i%2)*256,(i>>1)*256,256,256);}g.drawImage(m,0,0);
+const white=canvas(512,512),w=white.getContext('2d');w.drawImage(cut,0,0);w.globalCompositeOperation='source-in';w.fillStyle='#fff';w.fillRect(0,0,512,512);
+const out=canvas(536,536),o=out.getContext('2d');for(let i=0;i<24;i++){const t=i/24*Math.PI*2;o.drawImage(white,12+Math.cos(t)*9,12+Math.sin(t)*9);}o.drawImage(cut,12,12);return out;}
+async function render(){if(!srcImg)return;const id=++renderId,img=srcImg,k=document.querySelector('input[name=sty]:checked').value;styled=null;$('#pvt').textContent='Memotong wajah…';await new Promise(r=>setTimeout(r,20));try{
+if(!cutCache||cutCache.img!==img){try{cutCache={img,cut:await cutFace(img)};if(!cutCache.cut)note('Wajah tidak terdeteksi, foto dipakai utuh.');}catch(e){cutCache=null;note('Auto cut gagal dimuat, foto dipakai utuh.');}}
+if(id!==renderId)return;const cut=cutCache&&cutCache.cut;$('#pvt').textContent=aiOn.checked?'Generate AI… 5–20 detik':'Memproses…';
+let out=await styleFoto(cut?cut.crop:img,k);if(id!==renderId)return;
+if(cut){const art=typeof out==='string'?await loadImg(out):out;out=sticker(art,cut.mask,k==='pop'&&!usedAI);styled=out.toDataURL('image/png');}else styled=out.toDataURL?out.toDataURL('image/jpeg',.9):out;
+if(id!==renderId)return;$('#pv').src=styled;$('#pv').hidden=false;$('#pvt').textContent='Gaya: '+STYLES[k].n+(usedAI?' (AI)':' (efek lokal)');}catch(err){$('#pvt').textContent='Foto gagal diproses, coba foto lain.';}}
 $('#foto').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{srcImg=im;render();};im.onerror=()=>note('File itu bukan gambar yang bisa dibaca.');im.src=URL.createObjectURL(f);};
 $('#styles').addEventListener('change',render);
 
@@ -310,9 +337,9 @@ const qEl=$('#q');
 function drawQ(){qEl.innerHTML=Q.length?Q.map((m,i)=>`<li class="${i===cur?'on':''}">${m.photo?`<img src="${m.photo}" alt="">`:''}<span class="t">${esc(m.text)}${m.from?`<small>dari ${esc(m.from)}</small>`:''}</span><button type="button" data-a="show" data-i="${i}">Tayang</button><button type="button" data-a="del" data-i="${i}" aria-label="Hapus pesan">✕</button></li>`).join(''):'<li><span class="t">Antrian kosong. Buat shoutout di atas.<\/span></li>';}
 qEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.dataset.a==='show')show(i);else{Q.splice(i,1);if(cur>=Q.length)cur=0;drawQ();}});
 const msgEl=$('#msg'),fromEl=$('#from'),pbox=$('#pbox'),pimg=$('#pimg'),tbox=$('#tbox');
-function show(i){if(!Q.length)return;cur=(i+Q.length)%Q.length;const m=Q[cur];msgEl.textContent=m.text;const n=m.text.length,side=!!m.photo;msgEl.style.fontSize=(side?(n<=14?6.4:n<=28?5:n<=44?4:3.4):(n<=12?10:n<=24?8:n<=40?6.2:5))+'cqw';fromEl.textContent=m.from?'dari '+m.from:'';fromEl.hidden=!m.from;pbox.hidden=!side;if(side)pimg.src=m.photo;tbox.classList.toggle('side',side);for(const el of[tbox,pbox]){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');}lastRot=performance.now();drawQ();}
+function show(i){if(!Q.length)return;cur=(i+Q.length)%Q.length;const m=Q[cur];msgEl.textContent=m.text;const n=m.text.length,side=!!m.photo;msgEl.style.fontSize=(side?(n<=14?6.4:n<=28?5:n<=44?4:3.4):(n<=12?10:n<=24?8:n<=40?6.2:5))+'cqw';fromEl.textContent=m.from?'dari '+m.from:'';fromEl.hidden=!m.from;pbox.hidden=!side;if(side){pimg.src=m.photo;pbox.classList.toggle('cut',m.photo.startsWith('data:image/png'));}tbox.classList.toggle('side',side);for(const el of[tbox,pbox]){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');}lastRot=performance.now();drawQ();}
 function grab(){const text=$('#txt').value.trim();if(!text&&!styled){note('Isi pesan atau pilih foto dulu.');return null;}return{text:text||'Shoutout!',from:$('#who').value.trim(),photo:styled};}
-function clearForm(){$('#txt').value='';$('#who').value='';$('#foto').value='';srcImg=null;styled=null;$('#pv').hidden=true;$('#pvt').textContent='Belum ada foto.';}
+function clearForm(){renderId++;cutCache=null;$('#txt').value='';$('#who').value='';$('#foto').value='';srcImg=null;styled=null;$('#pv').hidden=true;$('#pvt').textContent='Belum ada foto.';}
 $('#now').onclick=()=>{const m=grab();if(!m)return;Q.splice(cur+1,0,m);show(cur+1);clearForm();};
 $('#add').onclick=()=>{const m=grab();if(!m)return;Q.push(m);drawQ();clearForm();note('Masuk antrian.');};
 $('#next').onclick=()=>show(cur+1);
