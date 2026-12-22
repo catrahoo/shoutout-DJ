@@ -40,6 +40,7 @@ h2{font:18px/1.1 'Bowlby One',sans-serif;margin:0 0 10px}
 #vjt{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--tf,'Bowlby One'),sans-serif;color:var(--tc,#FFF3DC);-webkit-text-stroke:.3cqw var(--tl,#1A1A1A);paint-order:stroke fill;text-shadow:.8cqw .8cqw 0 var(--tl,#1A1A1A);text-transform:uppercase;line-height:1;text-align:center;padding:4cqh 4cqw}
 #chars{position:absolute;left:0;right:0;bottom:0;height:calc(60cqh * var(--cs,.8));display:flex;justify-content:space-evenly;align-items:flex-end;z-index:2;pointer-events:none;padding-bottom:.5cqh}
 #chars .ch{height:100%;max-width:36%;transform-origin:50% 100%}
+#chars .ch canvas{height:100%;width:auto;max-width:100%;display:block}
 #chars .ch svg,#chars .ch img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
 #vjt[hidden]{display:none}
 #stage.vjtext #tbox{visibility:hidden}
@@ -138,7 +139,7 @@ audio{width:100%;margin-top:10px}
 <div class="lay"><span class="nm">KARAKTER</span><div class="cl" id="dkCh"></div><label class="btn" style="flex:none;align-self:center;min-height:48px"><input type="file" id="chUp" accept="image/*">+ Gambar/GIF</label></div>
 <div id="chEd" class="row" style="gap:8px 14px;align-items:end;margin-top:8px" hidden>
 <div style="flex:1 1 100%"><b class="small" id="chEdN"></b></div>
-<div><label class="f" for="mg">Gerak</label><select id="mg" style="width:auto"><option value="joget">Joget</option><option value="goyang">Goyang</option><option value="loncat">Loncat</option><option value="putar">Putar</option><option value="denyut">Denyut</option><option value="geser">Geser kiri-kanan</option><option value="diam">Diam</option></select></div>
+<div><label class="f" for="mg">Gerak</label><select id="mg" style="width:auto"><option value="joget">Joget</option><option value="goyang">Goyang</option><option value="loncat">Loncat</option><option value="putar">Putar</option><option value="denyut">Denyut</option><option value="geser">Geser kiri-kanan</option><option value="diam">Diam</option></select><select id="mgr" style="width:auto;display:none"></select></div>
 <div style="flex:1 1 130px"><label class="f" for="msp">Kecepatan</label><input type="range" id="msp" min="0.3" max="3" step="0.1" value="1" style="width:100%"></div>
 <div style="flex:1 1 130px"><label class="f" for="mit">Kekuatan gerak</label><input type="range" id="mit" min="0.2" max="2" step="0.1" value="1" style="width:100%"></div>
 <div style="flex:1 1 130px"><label class="f" for="mz">Ukuran klip</label><input type="range" id="mz" min="0.4" max="1.6" step="0.05" value="1" style="width:100%"></div>
@@ -482,12 +483,273 @@ const wd=words[L.beats%words.length];vjt.hidden=false;stage.classList.add('vjtex
 if(wd!==lastTxt){lastTxt=wd;vjts.textContent=wd;const n=Math.max(...wd.split(/\s+/).map(v=>v.length),Math.ceil(wd.length/2.2),3);vjt.style.fontSize=`calc(${Math.min(18,115/n).toFixed(1)}cqw * var(--uk,1))`;}
 vjts.style.transform=`scale(${(1+L.beat*.1).toFixed(3)})`;}
 
+/* ---------- penari rig (dari Studio joget) ---------- */
+const JG=(()=>{
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const dir = a => ({ x: Math.sin(rad(a)), y: Math.cos(rad(a)) });
+const up = a => ({ x: Math.sin(rad(a)), y: -Math.cos(rad(a)) });
+const add = (p, v, k = 1) => ({ x: p.x + v.x * k, y: p.y + v.y * k });
+const KEYS = ['bx','by','rot','torso','head','luA','llA','ruA','rlA','luL','llL','ruL','rlL'];
+const N = { bx:0, by:0, rot:0, torso:0, head:0, luA:-10, llA:8, ruA:10, rlA:-8, luL:-3, llL:2, ruL:3, rlL:-2 };
+const P = o => ({ ...N, ...o });
+const mir = p => ({ bx:-p.bx, by:p.by, rot:-p.rot, torso:-p.torso, head:-p.head,
+  luA:-p.ruA, llA:-p.rlA, ruA:-p.luA, rlA:-p.llA, luL:-p.ruL, llL:-p.rlL, ruL:-p.luL, rlL:-p.llL });
+const sw1 = P({ bx:-10, rot:-5, torso:-4, head:7, luA:-60, llA:-40, ruA:40, rlA:60, luL:-8, ruL:10, rlL:-12 });
+const sw2 = P({ by:6, luL:-14, llL:20, ruL:14, rlL:-20, luA:-30, ruA:30 });
+const kl1 = P({ by:10, rot:-4, torso:-6, head:8, luA:-75, llA:-35, ruA:115, rlA:25, luL:-28, llL:14, ruL:26, rlL:-12 });
+const kl2 = P({ by:4, luL:-20, llL:8, ruL:20, rlL:-8, luA:-40, llA:-20, ruA:60, rlA:20 });
+const dg1 = P({ bx:-6, rot:-3, torso:-5, head:-12, luA:-165, llA:-45, ruA:45, rlA:-115, luL:-6, llL:4, ruL:16, rlL:-30, by:4 });
+const dg2 = P({ bx:6, rot:3, torso:4, head:-3, luA:-165, llA:-45, ruA:45, rlA:-115, by:-2, luL:-12, llL:24, ruL:4, rlL:-2 });
+const kd1 = P({ by:2, rot:2, head:4, luA:25, llA:55, ruA:-25, rlA:-55, luL:-26, llL:50, ruL:4, rlL:-2 });
+const kd2 = P({ by:8, luA:25, llA:55, ruA:-25, rlA:-55, luL:-8, llL:10, ruL:8, rlL:-10 });
+const db1 = P({ by:8, luL:-16, ruL:16, llL:6, rlL:-6, luA:-30, ruA:30 });
+const db2 = P({ by:4, rot:6, torso:8, head:28, luA:115, llA:70, ruA:130, rlA:5, luL:-18, llL:6, ruL:18, rlL:-6 });
+const lj1 = P({ by:16, luL:-22, llL:40, ruL:22, rlL:-40, luA:-30, llA:-30, ruA:30, rlA:30, head:6 });
+const lj2 = P({ by:-30, luA:-160, llA:-10, ruA:160, rlA:10, luL:-10, ruL:10, head:-6 });
+const gt1 = P({ luA:-60, llA:-30, ruA:25, rlA:70, head:10, by:2, luL:-10, ruL:10 });
+const gt2 = P({ luA:-60, llA:-30, ruA:35, rlA:30, head:-6, by:6, luL:-14, llL:20, ruL:12, rlL:-6 });
+const PRESETS = {
+  kaki:   { name:'Kaki lebar', ease:'smooth', keys:[kl1, kl2, mir(kl1), mir(kl2)] },
+  dengar: { name:'Dengar musik', ease:'smooth', keys:[dg1, dg2] },
+  kuda:   { name:'Joget kuda', ease:'smooth', keys:[kd1, kd2, mir(kd1), kd2] },
+  dab:    { name:'Dab', ease:'smooth', keys:[db1, db2, db2, db1, mir(db2), mir(db2)] },
+  goyang: { name:'Goyang kiri-kanan', ease:'smooth', keys:[sw1, sw2, mir(sw1), sw2] },
+  lompat: { name:'Lompat kecil', ease:'smooth', keys:[lj1, lj2, lj1, P({})] },
+  lambai: { name:'Lambai tangan', ease:'smooth', keys:[P({ bx:-4, rot:-3, ruA:150, rlA:-30, luA:-15 }), P({ bx:4, rot:3, ruA:150, rlA:35, luA:-15, by:3 })] },
+  robot:  { name:'Robot', ease:'snap', keys:[P({ luA:-90, llA:-90, ruA:90, rlA:-90, head:-15 }), P({ luA:-90, llA:90, ruA:90, rlA:90, head:15, by:4 })] },
+  gitar:  { name:'Main gitar', ease:'smooth', keys:[gt1, gt2] }
+};
+const OUT = '#2a1d17';
+const adult = { tl:80, tw:44, ua:44, la:42, th:56, sh:54, hr:34, aw:12, lw:15 };
+const kid   = { tl:62, tw:46, ua:34, la:32, th:36, sh:34, hr:56, aw:13, lw:17 };
+const guy   = { tl:68, tw:48, ua:40, la:38, th:44, sh:42, hr:46, aw:14, lw:18 };
+const band  = { tl:70, tw:48, ua:40, la:38, th:46, sh:44, hr:40, aw:14, lw:18 };
+function eyesGlasses(c, r, frame = '#111') {
+  c.lineWidth = 4; c.strokeStyle = frame; c.fillStyle = 'rgba(255,255,255,.85)';
+  for (const s of [-1, 1]) { c.beginPath(); c.arc(s * r * .33, -r * .05, r * .22, 0, 7); c.fill(); c.stroke(); }
+  c.beginPath(); c.moveTo(-r * .11, -r * .05); c.lineTo(r * .11, -r * .05); c.stroke();
+  c.fillStyle = '#111';
+  for (const s of [-1, 1]) { c.beginPath(); c.arc(s * r * .33, -r * .03, r * .07, 0, 7); c.fill(); }
+}
+function circ(c, x, y, r, fill, stroke = OUT, w = 3) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); if (stroke) { c.lineWidth = w; c.strokeStyle = stroke; c.stroke(); } }
+const FACES = {
+  botak(c, r, t, blink) {
+    for (const s of [-1, 1]) circ(c, s * r * .98, r * .08, r * .2, '#f2c08b');
+    circ(c, 0, 0, r, '#f7cf9e');
+    c.strokeStyle = '#1b1b1b'; c.lineWidth = r * .14; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * r * .15, -r * .52); c.quadraticCurveTo(s * r * .35, -r * .7, s * r * .58, -r * .5); c.stroke(); }
+    for (const s of [-1, 1]) {
+      if (blink) { c.lineWidth = 3; c.beginPath(); c.moveTo(s * r * .32 - r * .18, -r * .22); c.lineTo(s * r * .32 + r * .18, -r * .22); c.stroke(); }
+      else { circ(c, s * r * .32, -r * .22, r * .21, '#fff'); circ(c, s * r * .32 + r * .07, -r * .2, r * .08, '#111', null); }
+    }
+    c.beginPath(); c.moveTo(-r * .58, r * .18); c.quadraticCurveTo(0, r * .95, r * .58, r * .18); c.closePath();
+    c.fillStyle = '#6a1f24'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    c.save(); c.clip(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-r * .6, r * .1);
+    for (let i = 0; i <= 8; i++) c.lineTo(-r * .6 + i * r * .15, r * (i % 2 ? .38 : .3));
+    c.lineTo(r * .6, r * .1); c.fill(); c.restore();
+  },
+  kuncir(c, r, t, blink) {
+    circ(c, 0, -r * 1.02, r * .32, '#6b3b22');
+    c.beginPath(); c.ellipse(0, -r * .78, r * .2, r * .09, 0, 0, 7); c.fillStyle = '#ff5f9e'; c.fill(); c.stroke();
+    circ(c, -r * .98, r * .25, r * .2, '#6b3b22'); circ(c, r * .98, r * .25, r * .2, '#6b3b22');
+    circ(c, 0, 0, r, '#ffe0cc');
+    c.beginPath(); c.arc(0, 0, r, Math.PI * .93, Math.PI * 2.07);
+    c.quadraticCurveTo(r * .55, -r * .1, r * .1, -r * .42); c.quadraticCurveTo(-r * .5, -r * .05, -r * .99, r * .22);
+    c.fillStyle = '#6b3b22'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    c.lineWidth = 3; c.strokeStyle = '#3b2216';
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(s * r * .34, r * .08, r * .14, Math.PI * .1, Math.PI * .9); c.stroke(); }
+    c.fillStyle = 'rgba(255,110,130,.45)';
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * r * .56, r * .32, r * .16, r * .1, 0, 0, 7); c.fill(); }
+    c.beginPath(); c.arc(0, r * .32, r * .12, .2, Math.PI - .2); c.stroke();
+  },
+  kacamata(c, r, t, blink) {
+    for (const s of [-1, 1]) circ(c, s * r * .96, r * .12, r * .17, '#ffd6c2');
+    circ(c, 0, 0, r, '#ffe3d3');
+    c.beginPath(); c.arc(0, 0, r, Math.PI * 1.08, Math.PI * 1.92); c.quadraticCurveTo(0, -r * .52, -r * .95, -r * .32);
+    c.fillStyle = '#1e1e1e'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    c.lineWidth = 3; c.strokeStyle = '#9aa0a6';
+    c.beginPath(); c.moveTo(-r * .55, -r * .05); c.lineTo(-r * .95, -r * .1); c.moveTo(r * .55, -r * .05); c.lineTo(r * .95, -r * .1); c.stroke();
+    for (const s of [-1, 1]) circ(c, s * r * .32, -r * .02, r * .25, '#121212', '#9aa0a6', 4);
+    c.beginPath(); c.moveTo(-r * .08, -r * .06); c.lineTo(r * .08, -r * .06); c.stroke();
+    c.fillStyle = 'rgba(255,90,110,.4)';
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * r * .56, r * .36, r * .17, r * .1, 0, 0, 7); c.fill(); }
+    c.strokeStyle = OUT; c.lineWidth = 2.5; c.beginPath(); c.arc(0, r * .4, r * .1, .3, Math.PI - .3); c.stroke();
+  },
+  pink(c, r, t, blink) {
+    c.beginPath(); c.ellipse(0, r * .7, r * 1.15, r * 1.6, 0, Math.PI, 0); c.lineTo(r * 1.15, r * 1.9); c.lineTo(-r * 1.15, r * 1.9); c.closePath();
+    c.fillStyle = '#5b3420'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    circ(c, 0, 0, r, '#f3c3a3');
+    c.beginPath(); c.arc(0, 0, r * 1.02, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(r * .2, -r * .55, -r * .2, -r * .2); c.quadraticCurveTo(-r * .6, -r * .3, -r * 1.02, -r * .06);
+    c.fillStyle = '#5b3420'; c.fill(); c.stroke();
+    for (const s of [-1, 1]) {
+      if (blink) { c.lineWidth = 2.5; c.beginPath(); c.moveTo(s * r * .34 - r * .1, r * .02); c.lineTo(s * r * .34 + r * .1, r * .02); c.stroke(); }
+      else circ(c, s * r * .34, r * .02, r * .1, '#2a1a12', null);
+    }
+    c.lineWidth = 2.5; c.strokeStyle = '#3a2216';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * r * .2, -r * .2); c.lineTo(s * r * .5, -r * .24); c.stroke(); }
+    c.beginPath(); c.arc(0, r * .38, r * .2, .2, Math.PI - .2); c.fillStyle = '#d6336c'; c.fill();
+  },
+  topi(c, r) {
+    circ(c, 0, 0, r, '#1e2a44');
+    c.fillStyle = '#e9b98f'; c.fillRect(-r * .7, -r * .3, r * 1.4, r * .42);
+    eyesGlasses(c, r);
+    c.save(); c.beginPath(); c.arc(0, -r * .35, r * 1.02, Math.PI, 0); c.closePath(); c.clip();
+    ['#2e9b4f', '#f2c230', '#e0392b'].forEach((col, i) => { c.fillStyle = col; c.fillRect(-r * 1.1 + i * r * .74, -r * 1.5, r * .74, r * 1.2); });
+    c.restore();
+    c.beginPath(); c.arc(0, -r * .35, r * 1.02, Math.PI, 0); c.closePath(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    c.beginPath(); c.ellipse(r * .55, -r * .35, r * .6, r * .12, 0, 0, 7); c.fillStyle = '#e0392b'; c.fill(); c.stroke();
+  },
+  katak(c, r) {
+    for (const s of [-1, 1]) circ(c, s * r * .45, -r * .78, r * .3, '#63c46a');
+    circ(c, 0, 0, r, '#63c46a');
+    eyesGlasses(c, r);
+    c.beginPath(); c.moveTo(r * .55, -r * .85); c.lineTo(r * 1.1, -r * 1.15); c.lineTo(r * 1.05, -r * .55); c.closePath();
+    c.moveTo(r * .55, -r * .85); c.lineTo(r * .05, -r * 1.2); c.lineTo(r * .2, -r * .6); c.closePath();
+    c.fillStyle = '#ff5fa2'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    c.beginPath(); c.arc(0, r * .3, r * .45, .3, Math.PI - .3); c.stroke();
+  },
+  mahkota(c, r) {
+    c.beginPath(); c.moveTo(-r * .7, -r * .55);
+    for (let i = 0; i < 5; i++) { c.lineTo(-r * .7 + (i + .5) * r * .28, -r * 1.25); c.lineTo(-r * .7 + (i + 1) * r * .28, -r * .7); }
+    c.closePath(); c.fillStyle = '#f2b82c'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+    circ(c, 0, 0, r, '#f6d365');
+    eyesGlasses(c, r);
+    c.fillStyle = '#7a4a1f'; c.beginPath(); c.ellipse(-r * .22, r * .35, r * .25, r * .09, -.2, 0, 7); c.ellipse(r * .22, r * .35, r * .25, r * .09, .2, 0, 7); c.fill();
+  },
+  domba(c, r) {
+    for (const s of [-1, 1]) { circ(c, s * r * .95, -r * .2, r * .38, '#c9b38f'); circ(c, s * r * .95, -r * .2, r * .17, '#a8916c'); }
+    for (let i = 0; i < 8; i++) { const a = Math.PI * (1 + i / 7); circ(c, Math.cos(a) * r * .85, Math.sin(a) * r * .85 - r * .05, r * .28, '#f1ece0'); }
+    circ(c, 0, 0, r, '#f1ece0');
+    eyesGlasses(c, r);
+    c.beginPath(); c.moveTo(-r * .3, r * .45); c.quadraticCurveTo(0, r * 1.2, r * .3, r * .45); c.fillStyle = '#e3dccb'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+  }
+};
+const CHARS = [
+  { id:'botak', name:'Om Botak', note:'nyengir lebar', d:guy, skin:'#f7cf9e', shirt:'#e8414f', sleeve:'short', pants:'#8fc3c7', legs:'shorts', shoe:null, face:'botak', move:'kaki', on:true },
+  { id:'kuncir', name:'Si Kuncir', note:'pakai speaker', d:kid, skin:'#ffe0cc', shirt:'#ffa8c8', sleeve:'short', collar:true, pants:'#e2416c', legs:'shorts', shoe:'#ff8fb8', face:'kuncir', move:'dengar', on:true, speakers:true },
+  { id:'kacamata', name:'Bocah Kacamata', note:'kaos singlet', d:kid, skin:'#ffe3d3', shirt:'#232323', sleeve:'none', pants:'#6f7f45', camo:true, legs:'shorts', shoe:'#d8262f', face:'kacamata', move:'kuda', on:true },
+  { id:'pink', name:'Mbak Training', note:'setelan pink', d:adult, skin:'#f3c3a3', shirt:'#e8178a', sleeve:'long', pants:'#e8178a', legs:'long', shoe:'#ffffff', face:'pink', move:'dab', on:true },
+  { id:'topi', name:'Gitaris Topi', note:'band topeng', d:band, skin:'#e9b98f', shirt:'#f07a2a', sleeve:'short', pants:'#2a3550', legs:'long', shoe:'#222', face:'topi', move:'gitar', on:true, guitar:'#53c3a0' },
+  { id:'katak', name:'Gitaris Katak', note:'band topeng', d:band, skin:'#f2d3b5', shirt:'#f2efe6', sleeve:'long', pants:'#9a9a9a', legs:'long', shoe:'#2b2b2b', face:'katak', move:'gitar', on:false, guitar:'#62c9a8' },
+  { id:'mahkota', name:'Si Mahkota', note:'band topeng', d:band, skin:'#e9b98f', shirt:'#7a4b2a', sleeve:'short', pants:'#ff9bc2', legs:'shorts', shoe:'#2b2b2b', face:'mahkota', move:'kuda', on:false, guitar:'#5fbf9a' },
+  { id:'domba', name:'Si Domba', note:'band topeng', d:band, skin:'#e9b98f', shirt:'#555555', sleeve:'short', pants:'#a9a9a9', legs:'long', shoe:'#2b2b2b', face:'domba', move:'robot', on:false }
+];
+let ctx=null;const S={shadow:true,props:true};
+function joints(p, d) {
+  const base = -(d.th + d.sh);
+  const hip = { x:p.bx, y:base + p.by };
+  const tA = p.rot + p.torso, u = up(tA), pr = { x:Math.cos(rad(tA)), y:Math.sin(rad(tA)) };
+  const neck = add(hip, u, d.tl);
+  const sh = add(neck, u, -8);
+  const shL = add(sh, pr, -(d.tw / 2 - 3)), shR = add(sh, pr, d.tw / 2 - 3);
+  const uL = tA + p.luA, uR = tA + p.ruA;
+  const elL = add(shL, dir(uL), d.ua), elR = add(shR, dir(uR), d.ua);
+  const lL = uL + p.llA, lR = uR + p.rlA;
+  const haL = add(elL, dir(lL), d.la), haR = add(elR, dir(lR), d.la);
+  const hpL = add(hip, pr, -d.tw * .26), hpR = add(hip, pr, d.tw * .26);
+  const tL = p.rot + p.luL, tR = p.rot + p.ruL;
+  const knL = add(hpL, dir(tL), d.th), knR = add(hpR, dir(tR), d.th);
+  const sL = tL + p.llL, sR = tR + p.rlL;
+  const ftL = add(knL, dir(sL), d.sh), ftR = add(knR, dir(sR), d.sh);
+  const hA = tA + p.head, hc = add(neck, up(hA), d.hr * .82);
+  return { base, hip, neck, tA, pr, shL, shR, uL, uR, elL, elR, haL, haR, hpL, hpR, tL, tR, knL, knR, ftL, ftR, hA, hc };
+}
+function seg(a, b, w, col) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = OUT; ctx.lineWidth = w + 5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+}
+const mixPt = (a, b, k) => ({ x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k });
+function drawLeg(c, j, side) {
+  const d = c.d, hp = j['hp' + side], kn = j['kn' + side], ft = j['ft' + side];
+  const long = c.legs === 'long';
+  seg(hp, kn, d.lw, long ? c.pants : c.skin);
+  seg(kn, ft, d.lw * .92, long ? c.pants : c.skin);
+  if (!long) seg(hp, mixPt(hp, kn, .62), d.lw + 9, c.pants);
+  const s = side === 'L' ? -1 : 1;
+  ctx.beginPath(); ctx.ellipse(ft.x + s * 6, ft.y + 3, d.lw * .85, d.lw * .45, 0, 0, 7);
+  ctx.fillStyle = c.shoe || c.skin; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+}
+function drawArm(c, j, side) {
+  const d = c.d, sh = j['sh' + side], el = j['el' + side], ha = j['ha' + side];
+  const lng = c.sleeve === 'long';
+  seg(sh, el, d.aw, lng ? c.shirt : c.skin);
+  seg(el, ha, d.aw * .92, lng ? c.shirt : c.skin);
+  if (c.sleeve === 'short') seg(sh, mixPt(sh, el, .5), d.aw + 8, c.shirt);
+  circ(ctx, ha.x, ha.y, d.aw * .62, c.skin);
+}
+function drawTorso(c, j) {
+  const d = c.d, u = up(j.tA), pr = j.pr, w = d.tw;
+  const a = add(add(j.neck, u, -4), pr, -w / 2), b = add(add(j.neck, u, -4), pr, w / 2);
+  const e = add(j.hip, pr, w * .46), f = add(j.hip, pr, -w * .46);
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(e.x, e.y); ctx.lineTo(f.x, f.y); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.fillStyle = c.shirt; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+  const g = add(j.hip, u, 12), gl = add(g, pr, -w * .48), gr = add(g, pr, w * .48), hl = add(j.hip, pr, -w * .5), hr2 = add(j.hip, pr, w * .5);
+  ctx.beginPath(); ctx.moveTo(gl.x, gl.y); ctx.lineTo(gr.x, gr.y); ctx.lineTo(hr2.x, hr2.y + 6); ctx.lineTo(hl.x, hl.y + 6); ctx.closePath();
+  ctx.fillStyle = c.pants; ctx.fill(); ctx.stroke();
+  if (c.camo) {
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#3f4a26';
+    for (let i = 0; i < 5; i++) { const q = add(gl, pr, w * .2 * i); ctx.beginPath(); ctx.ellipse(q.x, q.y + 6, 6, 3.5, i, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  if (c.collar) { ctx.beginPath(); ctx.ellipse(j.neck.x, j.neck.y + 2, w * .36, 8, rad(j.tA), 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); }
+  if (c.sleeve === 'none') {
+    ctx.fillStyle = c.skin;
+    for (const s of [-1, 1]) { const q = add(add(j.neck, u, -2), pr, s * w * .3); ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fill(); }
+  }
+}
+function drawGuitar(c, j) {
+  const u = up(j.tA), pr = j.pr;
+  const body = add(add(j.hip, u, 18), pr, 10), neckEnd = add(add(j.hip, u, 70), pr, -78);
+  seg(body, neckEnd, 7, '#8a5a2b');
+  ctx.save(); ctx.translate(body.x, body.y); ctx.rotate(rad(j.tA) - .5);
+  ctx.beginPath(); ctx.ellipse(0, 0, 26, 19, 0, 0, 7); ctx.fillStyle = c.guitar; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+  circ(ctx, -6, 0, 6, '#1b1b1b', null); ctx.restore();
+}
+function drawSpeaker(x, pulse) {
+  ctx.save(); ctx.translate(x, 0);
+  ctx.fillStyle = '#3b3d44'; ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-28, -70, 56, 70, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2a2b30'; for (let y = -40; y < -6; y += 8) for (let x2 = -18; x2 <= 18; x2 += 8) { ctx.beginPath(); ctx.arc(x2, y, 1.8, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(160,240,255,' + (.5 + pulse * .5) + ')'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(0, -62, 18, 4, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,214,0,' + pulse + ')'; ctx.lineWidth = 3;
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(s * (34 + k * 2), -50 + k * 14); ctx.lineTo(s * (44 + k * 2 + pulse * 6), -52 + k * 14); ctx.stroke(); }
+  ctx.restore();
+}
+function drawChar(c, p, t, pulse) {
+  const j = joints(p, c.d), blink = (t % 3.7) < .12;
+  if (S.shadow) { ctx.beginPath(); ctx.ellipse(p.bx * .5, 6, 62 - Math.min(20, -p.by * .4), 9, 0, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill(); }
+  if (c.speakers && S.props) { drawSpeaker(-110, pulse); drawSpeaker(110, pulse); }
+  drawLeg(c, j, 'L'); drawLeg(c, j, 'R');
+  drawTorso(c, j);
+  if (c.guitar && S.props) drawGuitar(c, j);
+  drawArm(c, j, 'L'); drawArm(c, j, 'R');
+  ctx.save(); ctx.translate(j.hc.x, j.hc.y); ctx.rotate(rad(j.hA));
+  FACES[c.face](ctx, c.d.hr, t, blink); ctx.restore();
+  return j;
+}
+const EASE = { smooth: t => t * t * (3 - 2 * t), linear: t => t, snap: t => Math.min(1, t / .25) };
+function poseAt(m, ph) {
+  const n = m.keys.length, pos = ((ph % n) + n) % n, i = Math.floor(pos), f = (EASE[m.ease] || EASE.smooth)(pos - i);
+  const a = m.keys[i], b = m.keys[(i + 1) % n], o = {};
+  for (const k of KEYS) o[k] = a[k] + (b[k] - a[k]) * f;
+  return o;
+}
+function scaleAmp(p, amp) { const o = {}; for (const k of KEYS) o[k] = N[k] + (p[k] - N[k]) * amp; return o; }
+
+const MV=id=>PRESETS[id]||PRESETS.goyang;
+return {list:CHARS.map(c=>({id:c.id,name:c.name,move:c.move})),moves:Object.entries(PRESETS).map(([k,v])=>[k,v.name]),
+draw(cv,id,mv,ph,amp,t,pulse){const c=CHARS.find(x=>x.id===id);if(!c)return;ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(2,0,0,2,150*2,395*2);
+const p=scaleAmp(poseAt(MV(mv),ph),amp);drawChar(c,p,t,pulse);}};
+})();
 /* ---------- karakter joget (gambar buatan sendiri, tanpa file luar) ---------- */
 const CH=[{id:'c1',n:'Pink Shades',o:{hair:'#F26BB5',skin:'#FFD9B8',shirt:'#F7A3D0',pants:'#5B3FA0',long:1}},
 {id:'c2',n:'DJ Biru',o:{hair:'#2E6BE6',skin:'#F2C29B',shirt:'#3DDBC0',pants:'#1A1A1A',hp:1}},
 {id:'c3',n:'Kuning Bun',o:{hair:'#F5C84B',skin:'#FFD9B8',shirt:'#F08A3C',pants:'#7B4BC4',bun:1}},
 {id:'c4',n:'Hijau Hoodie',o:{hair:'#2DBE60',skin:'#C98E63',shirt:'#7B4BC4',pants:'#2B2B2B'}}];
 const defM=()=>({g:'joget',sp:1,it:1,fl:0,z:1});CH.forEach(c=>c.m=defM());
+JG.list.forEach(r=>CH.push({id:'j-'+r.id,n:r.name,rig:r.id,m:{g:r.move,sp:1,it:1,fl:0,z:1}}));
 const LINKS=['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoiBHd61rj_37TwMPZ2PbiM44bm3XJ8mYcyHOdnKIdOg&s=10','https://i.pinimg.com/originals/e8/d5/0f/e8d50fb43b055e0d3d7c0f783143bb15.gif','https://i.ytimg.com/vi/K3bjuEaqzdU/maxresdefault.jpg','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSGP3EfCjBev0Ei3ZJC9hskQsPwBMJSt1JWgZdAJzV2J3BGDkyPZvP-yEF&s=10','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTN0DKAxsdfIkX5NQSZouWWO8SqjH8WTnsxYllGbOJkWeSFNs7KBtuq_2SR&s=10'];
 let extra=[];try{const l=JSON.parse(localStorage.getItem('shoutout-ch-links'));if(Array.isArray(l))extra=l.filter(u=>/^https?:\/\//.test(u)).slice(0,20);}catch(e){}
 [...LINKS,...extra].forEach((u,i)=>CH.push({id:'a'+i,n:'Animasi '+(i+1),img:u,m:defM(),link:1}));
@@ -511,22 +773,26 @@ ${o.bun?`<circle cx="60" cy="40" r="20" fill="${o.hair}" ${ST}/><circle cx="140"
 <path d="M88 114 Q100 124 112 114" fill="none" ${ST}/>
 ${o.hp?`<path d="M54 82 Q56 28 100 28 Q144 28 146 82" fill="none" stroke="${K0}" stroke-width="9"/><rect x="44" y="76" width="16" height="30" rx="7" fill="#F5C84B" ${ST}/><rect x="140" y="76" width="16" height="30" rx="7" fill="#F5C84B" ${ST}/>`:''}
 </g></svg>`;}
+$('#mgr').innerHTML=JG.moves.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 const chOn=new Set(),chBox=$('#chars'),dkCh=$('#dkCh');let chEls=[],chUser=0;
 dkCh.innerHTML=CH.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="false">${esc(c.n)}</button>`).join('');
-function chBuild(){chBox.innerHTML='';chEls=[];CH.filter(c=>chOn.has(c.id)).forEach((c,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=c.img?'':charSvg(c.o);if(c.img){const im=new Image();im.referrerPolicy='no-referrer';im.onerror=()=>note('Gambar "'+c.n+'" gagal dimuat (link diblokir atau mati). Pakai + Gambar/GIF.');im.src=c.img;im.alt='';el.appendChild(im);}chBox.appendChild(el);
-const q=n=>el.querySelector(n),st={el,i,aL:15,aR:-15,lL:0,lR:0,hd:0,svg:!c.img,cfg:c};el.style.height=(c.m.z*100)+'%';if(st.svg){st.gL=q('.aL');st.gR=q('.aR');st.pL=q('.lL');st.pR=q('.lR');st.gH=q('.hd');}chEls.push(st);});}
+function chBuild(){chBox.innerHTML='';chEls=[];CH.filter(c=>chOn.has(c.id)).forEach((c,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=c.img||c.rig?'':charSvg(c.o);if(c.rig){const cv=document.createElement('canvas');cv.width=600;cv.height=840;el.appendChild(cv);}if(c.img){const im=new Image();im.referrerPolicy='no-referrer';im.onerror=()=>note('Gambar "'+c.n+'" gagal dimuat (link diblokir atau mati). Pakai + Gambar/GIF.');im.src=c.img;im.alt='';el.appendChild(im);}chBox.appendChild(el);
+const q=n=>el.querySelector(n),st={el,i,aL:15,aR:-15,lL:0,lR:0,hd:0,svg:!c.img&&!c.rig,cfg:c,cv:el.querySelector('canvas')};el.style.height=(c.m.z*100)+'%';if(st.svg){st.gL=q('.aL');st.gR=q('.aR');st.pL=q('.lL');st.pR=q('.lR');st.gH=q('.hd');}chEls.push(st);});}
 dkCh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;if(chOn.has(id))chOn.delete(id);else chOn.add(id);b.setAttribute('aria-pressed',chOn.has(id));chBuild();chSel(id);});
 let chCur=null;
-function chSel(id){chCur=CH.find(c=>c.id===id);if(!chCur)return;$('#chEd').hidden=false;$('#chEdN').textContent='Gerak klip: '+chCur.n;const m=chCur.m;$('#mg').value=m.g;$('#msp').value=m.sp;$('#mit').value=m.it;$('#mz').value=m.z;$('#mfl').checked=!!m.fl;for(const b of dkCh.children)b.classList.toggle('sel',b.dataset.id===id);}
-$('#chEd').addEventListener('input',()=>{if(!chCur)return;const m=chCur.m;m.g=$('#mg').value;m.sp=+$('#msp').value;m.it=+$('#mit').value;m.z=+$('#mz').value;m.fl=$('#mfl').checked?1:0;for(const c of chEls)if(c.cfg===chCur)c.el.style.height=(m.z*100)+'%';saveCh();});
+function chSel(id){chCur=CH.find(c=>c.id===id);if(!chCur)return;$('#chEd').hidden=false;$('#chEdN').textContent='Gerak klip: '+chCur.n;const m=chCur.m;{const r=!!chCur.rig;$('#mg').style.display=r?'none':'';$('#mgr').style.display=r?'':'none';if(r)$('#mgr').value=m.g;else $('#mg').value=m.g;}$('#msp').value=m.sp;$('#mit').value=m.it;$('#mz').value=m.z;$('#mfl').checked=!!m.fl;for(const b of dkCh.children)b.classList.toggle('sel',b.dataset.id===id);}
+$('#chEd').addEventListener('input',()=>{if(!chCur)return;const m=chCur.m;m.g=(chCur.rig?$('#mgr'):$('#mg')).value;m.sp=+$('#msp').value;m.it=+$('#mit').value;m.z=+$('#mz').value;m.fl=$('#mfl').checked?1:0;for(const c of chEls)if(c.cfg===chCur)c.el.style.height=(m.z*100)+'%';saveCh();});
 function chTile(c,on){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.textContent=c.n;b.setAttribute('aria-pressed',!!on);dkCh.appendChild(b);}
 $('#chAdd').onclick=()=>{const u=$('#chUrl').value.trim();if(!/^https?:\/\/\S+$/.test(u)){note('Link harus diawali http:// atau https://');return;}extra.push(u);try{localStorage.setItem('shoutout-ch-links',JSON.stringify(extra));}catch(e){}
 const c={id:'a'+(LINKS.length+extra.length-1),n:'Animasi '+(LINKS.length+extra.length),img:u,m:defM(),link:1};CH.push(c);chTile(c,true);chOn.add(c.id);$('#chUrl').value='';chBuild();chSel(c.id);};
 $('#chUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const id='u'+(++chUser);CH.push({id,n:f.name.replace(/\.[^.]+$/,'').slice(0,14)||'Gambar',img:URL.createObjectURL(f),m:defM()});
 const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=CH[CH.length-1].n;b.setAttribute('aria-pressed','true');dkCh.appendChild(b);chOn.add(id);chBuild();chSel(id);};
 $('#cs').addEventListener('input',e=>stage.style.setProperty('--cs',e.target.value/100));stage.style.setProperty('--cs',.8);
+let rigB=-1,rigF=0,rigT=0;
 function dance(t){const B=L.beat,par=L.beats%2,ph=t/1000,lp=(a,b)=>a+(b-a)*.3;
+if(L.beats!==rigB){rigB=L.beats;rigF=0;}else rigF=Math.min(.999,rigF+Math.min(100,t-rigT)/1000*bpm/60);rigT=t;
 for(const c of chEls){const i=c.i;
+if(c.cfg.rig){const m=c.cfg.m;c.el.style.transform=m.fl?'scaleX(-1)':'';JG.draw(c.cv,c.cfg.rig,m.g,(L.beats+rigF)*m.sp,m.it,ph+i,B);continue;}
 const m=c.cfg.m,I=m.it,P=ph*m.sp,fl=m.fl?-1:1;let tf='';
 switch(m.g){
 case'goyang':tf=`rotate(${(Math.sin(P*5+i)*12*I).toFixed(2)}deg)`;break;
