@@ -744,10 +744,7 @@ draw(cv,id,mv,ph,amp,t,pulse){const c=CHARS.find(x=>x.id===id);if(!c)return;ctx=
 const p=scaleAmp(poseAt(MV(mv),ph),amp);drawChar(c,p,t,pulse);}};
 })();
 /* ---------- karakter joget (gambar buatan sendiri, tanpa file luar) ---------- */
-const CH=[{id:'c1',n:'Pink Shades',o:{hair:'#F26BB5',skin:'#FFD9B8',shirt:'#F7A3D0',pants:'#5B3FA0',long:1}},
-{id:'c2',n:'DJ Biru',o:{hair:'#2E6BE6',skin:'#F2C29B',shirt:'#3DDBC0',pants:'#1A1A1A',hp:1}},
-{id:'c3',n:'Kuning Bun',o:{hair:'#F5C84B',skin:'#FFD9B8',shirt:'#F08A3C',pants:'#7B4BC4',bun:1}},
-{id:'c4',n:'Hijau Hoodie',o:{hair:'#2DBE60',skin:'#C98E63',shirt:'#7B4BC4',pants:'#2B2B2B'}}];
+const CH=[];
 const defM=()=>({g:'joget',sp:1,it:1,fl:0,z:1});CH.forEach(c=>c.m=defM());
 JG.list.forEach(r=>CH.push({id:'j-'+r.id,n:r.name,rig:r.id,m:{g:r.move,sp:1,it:1,fl:0,z:1}}));
 const LINKS=['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoiBHd61rj_37TwMPZ2PbiM44bm3XJ8mYcyHOdnKIdOg&s=10','https://i.pinimg.com/originals/e8/d5/0f/e8d50fb43b055e0d3d7c0f783143bb15.gif','https://i.ytimg.com/vi/K3bjuEaqzdU/maxresdefault.jpg','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSGP3EfCjBev0Ei3ZJC9hskQsPwBMJSt1JWgZdAJzV2J3BGDkyPZvP-yEF&s=10','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTN0DKAxsdfIkX5NQSZouWWO8SqjH8WTnsxYllGbOJkWeSFNs7KBtuq_2SR&s=10'];
