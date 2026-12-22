@@ -139,10 +139,11 @@ audio{width:100%;margin-top:10px}
 <div class="lay"><span class="nm">KARAKTER</span><div class="cl" id="dkCh"></div><label class="btn" style="flex:none;align-self:center;min-height:48px"><input type="file" id="chUp" accept="image/*">+ Gambar/GIF</label></div>
 <div id="chEd" class="row" style="gap:8px 14px;align-items:end;margin-top:8px" hidden>
 <div style="flex:1 1 100%"><b class="small" id="chEdN"></b></div>
-<div><label class="f" for="mg">Gerak</label><select id="mg" style="width:auto"><option value="joget">Joget</option><option value="goyang">Goyang</option><option value="loncat">Loncat</option><option value="putar">Putar</option><option value="denyut">Denyut</option><option value="geser">Geser kiri-kanan</option><option value="diam">Diam</option></select><select id="mgr" style="width:auto;display:none"></select></div>
+<div><label class="f" for="mg">Gerak</label><select id="mg" style="width:auto"><option value="asli">Asli (GIF)</option><option value="joget">Joget</option><option value="goyang">Goyang</option><option value="loncat">Loncat</option><option value="putar">Putar</option><option value="denyut">Denyut</option><option value="geser">Geser kiri-kanan</option><option value="diam">Diam</option></select><select id="mgr" style="width:auto;display:none"></select></div>
 <div style="flex:1 1 130px"><label class="f" for="msp">Kecepatan</label><input type="range" id="msp" min="0.3" max="3" step="0.1" value="1" style="width:100%"></div>
 <div style="flex:1 1 130px"><label class="f" for="mit">Kekuatan gerak</label><input type="range" id="mit" min="0.2" max="2" step="0.1" value="1" style="width:100%"></div>
 <div style="flex:1 1 130px"><label class="f" for="mz">Ukuran klip</label><input type="range" id="mz" min="0.4" max="1.6" step="0.05" value="1" style="width:100%"></div>
+<label class="f" style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="mbg" style="width:22px;height:22px"> Hapus latar putih</label>
 <label class="f" style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="mfl" style="width:22px;height:22px"> Balik kiri-kanan</label>
 </div>
 <div class="row" style="gap:8px;margin-top:8px"><input type="text" id="chUrl" placeholder="Tempel link gambar/GIF (https://...)" style="flex:1 1 220px"><button type="button" id="chAdd">Tambah klip</button></div>
@@ -745,12 +746,14 @@ const p=scaleAmp(poseAt(MV(mv),ph),amp);drawChar(c,p,t,pulse);}};
 })();
 /* ---------- karakter joget (gambar buatan sendiri, tanpa file luar) ---------- */
 const CH=[];
-const defM=()=>({g:'joget',sp:1,it:1,fl:0,z:1});CH.forEach(c=>c.m=defM());
+const defM=()=>({g:'joget',sp:1,it:1,fl:0,z:1,bg:0});
+const isGif=u=>/\.gif($|\?)/i.test(u);
+const defI=u=>({g:isGif(u)?'asli':'joget',sp:1,it:1,fl:0,z:1,bg:1});CH.forEach(c=>c.m=defM());
 JG.list.forEach(r=>CH.push({id:'j-'+r.id,n:r.name,rig:r.id,m:{g:r.move,sp:1,it:1,fl:0,z:1}}));
 const LINKS=['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoiBHd61rj_37TwMPZ2PbiM44bm3XJ8mYcyHOdnKIdOg&s=10','https://i.pinimg.com/originals/e8/d5/0f/e8d50fb43b055e0d3d7c0f783143bb15.gif','https://i.ytimg.com/vi/K3bjuEaqzdU/maxresdefault.jpg','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSGP3EfCjBev0Ei3ZJC9hskQsPwBMJSt1JWgZdAJzV2J3BGDkyPZvP-yEF&s=10','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTN0DKAxsdfIkX5NQSZouWWO8SqjH8WTnsxYllGbOJkWeSFNs7KBtuq_2SR&s=10'];
 let extra=[];try{const l=JSON.parse(localStorage.getItem('shoutout-ch-links'));if(Array.isArray(l))extra=l.filter(u=>/^https?:\/\//.test(u)).slice(0,20);}catch(e){}
-[...LINKS,...extra].forEach((u,i)=>CH.push({id:'a'+i,n:'Animasi '+(i+1),img:u,m:defM(),link:1}));
-try{const o=JSON.parse(localStorage.getItem('shoutout-ch'));if(o)CH.forEach(c=>{if(o[c.id])Object.assign(c.m,o[c.id]);});}catch(e){}
+[...LINKS,...extra].forEach((u,i)=>CH.push({id:'a'+i,n:'Animasi '+(i+1),img:u,m:defI(u),link:1}));
+try{const o=JSON.parse(localStorage.getItem('shoutout-ch'));if(o)CH.forEach(c=>{if(o[c.id]&&(!c.img||'bg' in o[c.id]))Object.assign(c.m,o[c.id]);});}catch(e){}
 const saveCh=()=>{try{const o={};CH.forEach(c=>{if(!c.id.startsWith('u'))o[c.id]=c.m;});localStorage.setItem('shoutout-ch',JSON.stringify(o));}catch(e){}};
 const K0='#1A1A1A',ST=`stroke="${K0}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 function charSvg(o){return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
@@ -773,16 +776,17 @@ ${o.hp?`<path d="M54 82 Q56 28 100 28 Q144 28 146 82" fill="none" stroke="${K0}"
 $('#mgr').innerHTML=JG.moves.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 const chOn=new Set(),chBox=$('#chars'),dkCh=$('#dkCh');let chEls=[],chUser=0;
 dkCh.innerHTML=CH.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="false">${esc(c.n)}</button>`).join('');
-function chBuild(){chBox.innerHTML='';chEls=[];CH.filter(c=>chOn.has(c.id)).forEach((c,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=c.img||c.rig?'':charSvg(c.o);if(c.rig){const cv=document.createElement('canvas');cv.width=600;cv.height=840;el.appendChild(cv);}if(c.img){const im=new Image();im.referrerPolicy='no-referrer';im.onerror=()=>note('Gambar "'+c.n+'" gagal dimuat (link diblokir atau mati). Pakai + Gambar/GIF.');im.src=c.img;im.alt='';el.appendChild(im);}chBox.appendChild(el);
+function chBlend(){chBox.style.mixBlendMode=CH.some(c=>chOn.has(c.id)&&c.img&&c.m.bg)?'multiply':'';}
+function chBuild(){chBlend();chBox.innerHTML='';chEls=[];CH.filter(c=>chOn.has(c.id)).forEach((c,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=c.img||c.rig?'':charSvg(c.o);if(c.rig){const cv=document.createElement('canvas');cv.width=600;cv.height=840;el.appendChild(cv);}if(c.img){const im=new Image();im.referrerPolicy='no-referrer';im.onerror=()=>note('Gambar "'+c.n+'" gagal dimuat (link diblokir atau mati). Pakai + Gambar/GIF.');im.src=c.img;im.alt='';el.appendChild(im);}chBox.appendChild(el);
 const q=n=>el.querySelector(n),st={el,i,aL:15,aR:-15,lL:0,lR:0,hd:0,svg:!c.img&&!c.rig,cfg:c,cv:el.querySelector('canvas')};el.style.height=(c.m.z*100)+'%';if(st.svg){st.gL=q('.aL');st.gR=q('.aR');st.pL=q('.lL');st.pR=q('.lR');st.gH=q('.hd');}chEls.push(st);});}
 dkCh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;if(chOn.has(id))chOn.delete(id);else chOn.add(id);b.setAttribute('aria-pressed',chOn.has(id));chBuild();chSel(id);});
 let chCur=null;
-function chSel(id){chCur=CH.find(c=>c.id===id);if(!chCur)return;$('#chEd').hidden=false;$('#chEdN').textContent='Gerak klip: '+chCur.n;const m=chCur.m;{const r=!!chCur.rig;$('#mg').style.display=r?'none':'';$('#mgr').style.display=r?'':'none';if(r)$('#mgr').value=m.g;else $('#mg').value=m.g;}$('#msp').value=m.sp;$('#mit').value=m.it;$('#mz').value=m.z;$('#mfl').checked=!!m.fl;for(const b of dkCh.children)b.classList.toggle('sel',b.dataset.id===id);}
-$('#chEd').addEventListener('input',()=>{if(!chCur)return;const m=chCur.m;m.g=(chCur.rig?$('#mgr'):$('#mg')).value;m.sp=+$('#msp').value;m.it=+$('#mit').value;m.z=+$('#mz').value;m.fl=$('#mfl').checked?1:0;for(const c of chEls)if(c.cfg===chCur)c.el.style.height=(m.z*100)+'%';saveCh();});
+function chSel(id){chCur=CH.find(c=>c.id===id);if(!chCur)return;$('#chEd').hidden=false;$('#chEdN').textContent='Gerak klip: '+chCur.n;const m=chCur.m;{const r=!!chCur.rig;$('#mg').style.display=r?'none':'';$('#mgr').style.display=r?'':'none';if(r)$('#mgr').value=m.g;else $('#mg').value=m.g;}$('#msp').value=m.sp;$('#mit').value=m.it;$('#mz').value=m.z;$('#mfl').checked=!!m.fl;$('#mbg').checked=!!m.bg;for(const b of dkCh.children)b.classList.toggle('sel',b.dataset.id===id);}
+$('#chEd').addEventListener('input',()=>{if(!chCur)return;const m=chCur.m;m.g=(chCur.rig?$('#mgr'):$('#mg')).value;m.sp=+$('#msp').value;m.it=+$('#mit').value;m.z=+$('#mz').value;m.fl=$('#mfl').checked?1:0;m.bg=$('#mbg').checked?1:0;chBlend();for(const c of chEls)if(c.cfg===chCur)c.el.style.height=(m.z*100)+'%';saveCh();});
 function chTile(c,on){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.textContent=c.n;b.setAttribute('aria-pressed',!!on);dkCh.appendChild(b);}
 $('#chAdd').onclick=()=>{const u=$('#chUrl').value.trim();if(!/^https?:\/\/\S+$/.test(u)){note('Link harus diawali http:// atau https://');return;}extra.push(u);try{localStorage.setItem('shoutout-ch-links',JSON.stringify(extra));}catch(e){}
-const c={id:'a'+(LINKS.length+extra.length-1),n:'Animasi '+(LINKS.length+extra.length),img:u,m:defM(),link:1};CH.push(c);chTile(c,true);chOn.add(c.id);$('#chUrl').value='';chBuild();chSel(c.id);};
-$('#chUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const id='u'+(++chUser);CH.push({id,n:f.name.replace(/\.[^.]+$/,'').slice(0,14)||'Gambar',img:URL.createObjectURL(f),m:defM()});
+const c={id:'a'+(LINKS.length+extra.length-1),n:'Animasi '+(LINKS.length+extra.length),img:u,m:defI(u),link:1};CH.push(c);chTile(c,true);chOn.add(c.id);$('#chUrl').value='';chBuild();chSel(c.id);};
+$('#chUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const id='u'+(++chUser);CH.push({id,n:f.name.replace(/\.[^.]+$/,'').slice(0,14)||'Gambar',img:URL.createObjectURL(f),m:defI(f.type==='image/gif'?'x.gif':'x.png')});
 const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=CH[CH.length-1].n;b.setAttribute('aria-pressed','true');dkCh.appendChild(b);chOn.add(id);chBuild();chSel(id);};
 $('#cs').addEventListener('input',e=>stage.style.setProperty('--cs',e.target.value/100));stage.style.setProperty('--cs',.8);
 let rigB=-1,rigF=0,rigT=0;
@@ -797,7 +801,7 @@ case'loncat':tf=`translateY(${(-Math.abs(Math.sin(P*3.5+i))*14*I).toFixed(2)}cqh
 case'putar':tf=`scaleX(${Math.cos(P*3+i).toFixed(3)})`;break;
 case'denyut':tf=`scale(${(1+B*.25*I).toFixed(3)})`;break;
 case'geser':tf=`translateX(${(Math.sin(P*2+i)*9*I).toFixed(2)}cqw)`;break;
-case'diam':tf='';break;
+case'diam':case'asli':tf='';break;
 default:tf=`translateY(${(-B*5*I*K).toFixed(2)}cqh) rotate(${(Math.sin(P*3+i)*3*I+(par?B:-B)*3*I).toFixed(2)}deg) scale(${(1-B*.03*I).toFixed(3)},${(1+B*.05*I).toFixed(3)})`;}
 c.el.style.transform=tf+(fl<0?' scaleX(-1)':'');
 if(!c.svg)continue;
