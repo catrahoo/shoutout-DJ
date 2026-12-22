@@ -38,6 +38,9 @@ h2{font:18px/1.1 'Bowlby One',sans-serif;margin:0 0 10px}
 #from{font:800 2.4cqw Rubik,sans-serif;background:#7B4BC4;color:#fff;border:.35cqw solid #1A1A1A;border-radius:99px;padding:.5cqw 2cqw;box-shadow:.5cqw .5cqw 0 #1A1A1A}
 #from[hidden]{display:none}
 #vjt{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--tf,'Bowlby One'),sans-serif;color:var(--tc,#FFF3DC);-webkit-text-stroke:.3cqw var(--tl,#1A1A1A);paint-order:stroke fill;text-shadow:.8cqw .8cqw 0 var(--tl,#1A1A1A);text-transform:uppercase;line-height:1;text-align:center;padding:4cqh 4cqw}
+#chars{position:absolute;left:0;right:0;bottom:0;height:calc(60cqh * var(--cs,.8));display:flex;justify-content:space-evenly;align-items:flex-end;z-index:2;pointer-events:none;padding-bottom:.5cqh}
+#chars .ch{height:100%;max-width:36%;transform-origin:50% 100%}
+#chars .ch svg,#chars .ch img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
 #vjt[hidden]{display:none}
 #stage.vjtext #tbox{visibility:hidden}
 #flash{position:absolute;inset:0;z-index:5;background:#fff;opacity:0;pointer-events:none}
@@ -113,6 +116,7 @@ audio{width:100%;margin-top:10px}
 <span id="from" hidden></span>
 </div>
 </div>
+<div id="chars"></div>
 <div id="vjt" hidden><span id="vjts"></span></div>
 <div id="flash"></div>
 </div>
@@ -130,6 +134,9 @@ audio{width:100%;margin-top:10px}
 <button type="button" id="tap">TAP</button><button type="button" id="resync">Resync</button><span class="small" id="deckBpm"></span>
 </div>
 <div class="lay"><span class="nm">EFEK</span><div class="cl" id="dkFx"></div></div>
+<div class="lay"><span class="nm">KARAKTER</span><div class="cl" id="dkCh"></div><label class="btn" style="flex:none;align-self:center;min-height:48px"><input type="file" id="chUp" accept="image/*">+ Gambar/GIF</label></div>
+<label class="f" for="cs">Ukuran karakter</label>
+<input type="range" id="cs" min="30" max="130" step="5" value="80" style="width:100%">
 <div class="lay"><span class="nm">TEKS</span><div class="cl" id="dkTx"></div></div>
 <label class="f" for="dkEd">Isi klip teks terpilih (garis putus-putus)</label>
 <input type="text" id="dkEd" maxlength="60" placeholder="Contoh: BORDER|STUDIO (tanda | = satu kata per ketukan)">
@@ -465,6 +472,46 @@ const wd=words[L.beats%words.length];vjt.hidden=false;stage.classList.add('vjtex
 if(wd!==lastTxt){lastTxt=wd;vjts.textContent=wd;const n=Math.max(...wd.split(/\s+/).map(v=>v.length),Math.ceil(wd.length/2.2),3);vjt.style.fontSize=`calc(${Math.min(18,115/n).toFixed(1)}cqw * var(--uk,1))`;}
 vjts.style.transform=`scale(${(1+L.beat*.1).toFixed(3)})`;}
 
+/* ---------- karakter joget (gambar buatan sendiri, tanpa file luar) ---------- */
+const CH=[{id:'c1',n:'Pink Shades',o:{hair:'#F26BB5',skin:'#FFD9B8',shirt:'#F7A3D0',pants:'#5B3FA0',long:1}},
+{id:'c2',n:'DJ Biru',o:{hair:'#2E6BE6',skin:'#F2C29B',shirt:'#3DDBC0',pants:'#1A1A1A',hp:1}},
+{id:'c3',n:'Kuning Bun',o:{hair:'#F5C84B',skin:'#FFD9B8',shirt:'#F08A3C',pants:'#7B4BC4',bun:1}},
+{id:'c4',n:'Hijau Hoodie',o:{hair:'#2DBE60',skin:'#C98E63',shirt:'#7B4BC4',pants:'#2B2B2B'}}];
+const K0='#1A1A1A',ST=`stroke="${K0}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+function charSvg(o){return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+<g class="lL"><rect x="78" y="205" width="21" height="62" rx="10" fill="${o.pants}" ${ST}/><ellipse cx="86" cy="271" rx="19" ry="9" fill="#fff" ${ST}/></g>
+<g class="lR"><rect x="101" y="205" width="21" height="62" rx="10" fill="${o.pants}" ${ST}/><ellipse cx="114" cy="271" rx="19" ry="9" fill="#fff" ${ST}/></g>
+<rect x="64" y="124" width="72" height="92" rx="22" fill="${o.shirt}" ${ST}/>
+<g class="aL"><line x1="72" y1="142" x2="72" y2="196" stroke="${K0}" stroke-width="22" stroke-linecap="round"/><line x1="72" y1="142" x2="72" y2="196" stroke="${o.shirt}" stroke-width="14" stroke-linecap="round"/><circle cx="72" cy="204" r="10" fill="${o.skin}" ${ST}/></g>
+<g class="aR"><line x1="128" y1="142" x2="128" y2="196" stroke="${K0}" stroke-width="22" stroke-linecap="round"/><line x1="128" y1="142" x2="128" y2="196" stroke="${o.shirt}" stroke-width="14" stroke-linecap="round"/><circle cx="128" cy="204" r="10" fill="${o.skin}" ${ST}/></g>
+<g class="hd">
+${o.long?`<path d="M50 85 Q46 178 68 190 L132 190 Q154 178 150 85Z" fill="${o.hair}" ${ST}/>`:''}
+${o.bun?`<circle cx="60" cy="40" r="20" fill="${o.hair}" ${ST}/><circle cx="140" cy="40" r="20" fill="${o.hair}" ${ST}/>`:''}
+<circle cx="100" cy="86" r="46" fill="${o.skin}" ${ST}/>
+<path d="M53 84 Q56 30 100 31 Q144 30 147 84 Q128 56 100 64 Q72 56 53 84Z" fill="${o.hair}" ${ST}/>
+<circle cx="70" cy="108" r="7" fill="#FF8FA3" opacity=".7"/><circle cx="130" cy="108" r="7" fill="#FF8FA3" opacity=".7"/>
+<rect x="58" y="74" width="40" height="24" rx="5" fill="#111" ${ST}/><rect x="102" y="74" width="40" height="24" rx="5" fill="#111" ${ST}/><line x1="98" y1="82" x2="102" y2="82" ${ST}/>
+<rect x="64" y="79" width="9" height="5" fill="#fff"/><rect x="108" y="79" width="9" height="5" fill="#fff"/>
+<path d="M88 114 Q100 124 112 114" fill="none" ${ST}/>
+${o.hp?`<path d="M54 82 Q56 28 100 28 Q144 28 146 82" fill="none" stroke="${K0}" stroke-width="9"/><rect x="44" y="76" width="16" height="30" rx="7" fill="#F5C84B" ${ST}/><rect x="140" y="76" width="16" height="30" rx="7" fill="#F5C84B" ${ST}/>`:''}
+</g></svg>`;}
+const chOn=new Set(),chBox=$('#chars'),dkCh=$('#dkCh');let chEls=[],chUser=0;
+dkCh.innerHTML=CH.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="false">${esc(c.n)}</button>`).join('');
+function chBuild(){chBox.innerHTML='';chEls=[];CH.filter(c=>chOn.has(c.id)).forEach((c,i)=>{const el=document.createElement('div');el.className='ch';el.innerHTML=c.img?'':charSvg(c.o);if(c.img){const im=new Image();im.src=c.img;im.alt='';el.appendChild(im);}chBox.appendChild(el);
+const q=n=>el.querySelector(n),st={el,i,aL:15,aR:-15,lL:0,lR:0,hd:0,svg:!c.img};if(st.svg){st.gL=q('.aL');st.gR=q('.aR');st.pL=q('.lL');st.pR=q('.lR');st.gH=q('.hd');}chEls.push(st);});}
+dkCh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;if(chOn.has(id))chOn.delete(id);else chOn.add(id);b.setAttribute('aria-pressed',chOn.has(id));chBuild();});
+$('#chUp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const id='u'+(++chUser);CH.push({id,n:f.name.replace(/\.[^.]+$/,'').slice(0,14)||'Gambar',img:URL.createObjectURL(f)});
+const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=CH[CH.length-1].n;b.setAttribute('aria-pressed','true');dkCh.appendChild(b);chOn.add(id);chBuild();};
+$('#cs').addEventListener('input',e=>stage.style.setProperty('--cs',e.target.value/100));stage.style.setProperty('--cs',.8);
+function dance(t){const B=L.beat,par=L.beats%2,ph=t/1000,lp=(a,b)=>a+(b-a)*.3;
+for(const c of chEls){const i=c.i;
+c.el.style.transform=`translateY(${(-B*5*K).toFixed(2)}cqh) rotate(${(Math.sin(ph*3+i)*3+(par?B:-B)*3).toFixed(2)}deg) scale(${(1-B*.03).toFixed(3)},${(1+B*.05).toFixed(3)})`;
+if(!c.svg)continue;
+const flip=(i%2)?!par:par;
+c.aL=lp(c.aL,(flip?150:25)+B*15);c.aR=lp(c.aR,(flip?-25:-150)-B*15);c.lL=lp(c.lL,flip?10:-14);c.lR=lp(c.lR,flip?14:-10);c.hd=lp(c.hd,flip?7:-7);
+c.gL.setAttribute('transform',`rotate(${c.aL.toFixed(1)} 72 142)`);c.gR.setAttribute('transform',`rotate(${c.aR.toFixed(1)} 128 142)`);
+c.pL.setAttribute('transform',`rotate(${c.lL.toFixed(1)} 88 205)`);c.pR.setAttribute('transform',`rotate(${c.lR.toFixed(1)} 112 205)`);c.gH.setAttribute('transform',`rotate(${c.hd.toFixed(1)} 100 130)`);}}
+
 /* ---------- loop ---------- */
 const mb=$('#mb'),mm=$('#mm'),mh=$('#mh');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -473,7 +520,7 @@ analyse(t);
 const a={b:Math.min(1,L.b*K),m:L.m,h:L.h,beat:L.beat,beats:L.beats,hit:L.hit,spec:L.spec,wave:L.wave,k:K};
 if(reduce){a.b*=.3;a.beat*=.3;}
 try{WALLS[wi].d(t,a);}catch(err){bg(C.ink);}
-try{applyFx();updateText();}catch(err){}
+try{applyFx();updateText();dance(t);}catch(err){}
 msgEl.style.transform=`scale(${1+a.beat*.05*K}) rotate(${-1+a.beat*K}deg)`;
 pbox.style.transform=`rotate(-3deg) scale(${1+a.b*.05})`;
 mb.style.width=Math.min(100,L.b*100)+'%';mm.style.width=Math.min(100,L.m*100)+'%';mh.style.width=Math.min(100,L.h*100)+'%';
